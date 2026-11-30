@@ -40,7 +40,7 @@ public class CustomerCreationMapper {
 						   .gender(requestDTO.getGender())
 						   .phoneNumber(requestDTO.getPhoneNumber())
 						   .password(requestDTO.getPassword())
-						   .customerStatus(CustomerStatus.ACTIVE).build();
+						   .customerStatus(CustomerStatus.PENDING).build();
 		List<Address> addresses= new ArrayList<Address>();
 		
 		for(AddressCreationRequestDTO add: addressCreationRequestDTOs) {

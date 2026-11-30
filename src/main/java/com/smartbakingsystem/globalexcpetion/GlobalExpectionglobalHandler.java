@@ -15,6 +15,7 @@ import com.smartbakingsystem.exception.AddressAndcustomerNotMatchExpection;
 import com.smartbakingsystem.exception.AddressNotFoundException;
 import com.smartbakingsystem.exception.CustomerIdNotFoundException;
 import com.smartbakingsystem.exception.EmailAlreadyExistException;
+import com.smartbakingsystem.exception.OtpMissmatchExpection;
 
 @RestControllerAdvice
 public class GlobalExpectionglobalHandler {
@@ -74,6 +75,15 @@ public class GlobalExpectionglobalHandler {
 		return new ResponseEntity<ErrorResponseDTO>(errorResponseDTO, HttpStatus.CONFLICT);
 	}
 	
-	
+	@ExceptionHandler(OtpMissmatchExpection.class)
+	public ResponseEntity<ErrorResponseDTO> OtpMismatchHandler(OtpMissmatchExpection missmatchExpection){
+		
+		ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
+				.dateTime(LocalDateTime.now())
+				.errorCode(ApplicationStatus.OTP_MISMATCH)
+				.message(missmatchExpection.getMessage())
+				.success(false).build();
+		return new ResponseEntity<ErrorResponseDTO>(errorResponseDTO, HttpStatus.CONFLICT);
+	}
 
 }

@@ -86,7 +86,8 @@ public class Customer {
 	private CustomerKyc customerKyc;
 	
 	
-	
+	@OneToMany(mappedBy = "customer")
+	private List<EmailOtp> emailOtps;
 	
 	
 	

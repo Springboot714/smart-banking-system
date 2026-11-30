@@ -5,7 +5,10 @@ import com.smartbakingsystem.mapper.CustomerCreationMapper;
 
 
 import com.smartbakingsystem.model.Customer;
+import com.smartbakingsystem.model.EmailOtp;
 import com.smartbakingsystem.repository.CustomerRepository;
+import com.smartbakingsystem.repository.OtpGenerationRepository;
+import com.smartbakingsystem.security.OtpHashUtil;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,12 +29,20 @@ import com.smartbakingsystem.dto.response.PaginationResponseDTO;
 import com.smartbakingsystem.exception.CustomerIdNotFoundException;
 import com.smartbakingsystem.exception.EmailAlreadyExistImpl;
 import com.smartbakingsystem.service.CustomerSerivce;
+import com.smartbakingsystem.utils.EmailSender;
+import com.smartbakingsystem.utils.OtpGenerator;
 
 @Service
 public class CustomerServiceImpl implements CustomerSerivce{
 
 	@Autowired
 	CustomerRepository customerRepository;
+	
+	
+	@Autowired
+	OtpGenerationRepository generationRepository;
+	
+	
 
 	
 
@@ -44,12 +55,33 @@ public class CustomerServiceImpl implements CustomerSerivce{
 		
 		Customer save = customerRepository.save(customercreation);
 		
+		OtpHashUtil hashUtil= new OtpHashUtil();
+		
+		String mailOtp = OtpGenerator.generateOTP();
+		
+		EmailSender emailSender= new EmailSender();
+		
+		
+		String hashOtp = hashUtil.hashOtp(mailOtp);
+		
+		
+		EmailOtp emailOtp=EmailOtp.builder().isVerified(false)
+									.customer(save)
+									.OtpHash(hashOtp)
+									.expiryTime(LocalDateTime.now().plusMinutes(5)).build();
+									
+		EmailSender sender= new EmailSender();
+		sender.SignUpMail(save.getEmail(), mailOtp, save.getFirstName(),save.getLastName());
+		
+		
+		EmailOtp otp = generationRepository.save(emailOtp);
+		
 		
 		ApiResponseDTO<Long> apiResponseDTO = new ApiResponseDTO<Long>();
 		
 		apiResponseDTO.setDateTime(LocalDateTime.now());
 		apiResponseDTO.setDetails(save.getCustomerId());
-		apiResponseDTO.setMessage("Customer created successfully");
+		apiResponseDTO.setMessage("Otp Has been sent to the Respective email");
 		apiResponseDTO.setSuccess(true);
 											  
 		
